@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two-Person Seat Hold Comparison (3-Min Lock Simulator)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --border: #e2e6ee;
+      --text: #1b2232;
+      --muted: #647087;
+      --avail: #16a34a;
+      --avail-bg: #f0fdf4;
+      --a: #2563eb;
+      --a-soft: #eff6ff;
+      --b: #7c3aed;
+      --b-soft: #f5f3ff;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #f84464;
+      --sold: #334155;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1320px, 100% - 2rem);
+      margin: 0 auto;
+      padding: 1.25rem 0 2.5rem;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+
+    .title-group h1 {
+      margin: 0 0 0.2rem;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.34rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #1b2232;
+      color: #fff;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s, transform 0.1s;
+    }
+
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-race {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .btn-race:hover { background: #fef3c7; }
+
+    .btn-confirm {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-confirm:hover:not(:disabled) { background: #e13252; }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi strong { font-size: 1.35rem; font-family: var(--mono); }
+    .kpi.k-avail strong { color: var(--avail); }
+    .kpi.k-held strong { color: var(--warn); }
+    .kpi.k-sold strong { color: var(--sold); }
+    .kpi.k-blocked strong { color: var(--danger); }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.15rem;
+      margin-bottom: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    .sw.avail { border: 1.5px solid var(--avail); background: var(--avail-bg); }
+    .sw.a { background: var(--a); }
+    .sw.b { background: var(--b); }
+    .sw.sold { background: var(--sold); }
+
+    /* Two-Person Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .person-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .person-card.person-A { border-top: 5px solid var(--a); }
+    .person-card.person-B { border-top: 5px solid var(--b); }
+
+    .person-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.95rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .person-A .person-head { background: var(--a-soft); }
+    .person-B .person-head { background: var(--b-soft); }
+
+    .person-id {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .person-A .avatar { background: var(--a); }
+    .person-B .avatar { background: var(--b); }
+
+    .person-id h2 { margin: 0; font-size: 1.02rem; }
+    .person-id > div span { font-size: 0.76rem; color: var(--muted); }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-pill.holding {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .status-pill.booked {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    /* Hold Progress Bar */
+    .hold-banner {
+      padding: 0.6rem 1.15rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .hold-banner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .hold-timer {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .hold-timer.urgent { color: var(--danger); }
+
+    .progress-track {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s linear;
+    }
+
+    .person-A .progress-fill { background: var(--a); }
+    .person-B .progress-fill { background: var(--b); }
+    .progress-fill.urgent { background: var(--danger) !important; }
+
+    /* Mini Auditorium */
+    .hall {
+      padding: 1.1rem 1rem 0.8rem;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .tier-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0.6rem 0 0.38rem;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid #eef0f4;
+    }
+
+    .tier-label:first-child { margin-top: 0; }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .row-lbl {
+      width: 18px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #8c95a6;
+      font-weight: 600;
+    }
+
+    .aisle { width: 20px; }
+
+    .seat {
+      position: relative;
+      width: 44px;
+      height: 40px;
+      border-radius: 7px;
+      border: 1.5px solid var(--avail);
+      background: var(--avail-bg);
+      color: var(--avail);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      padding: 0;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .seat:hover { transform: translateY(-2px); }
+
+    .seat .s-id {
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .seat .s-sub {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* Held by ME */
+    .seat.mine-A {
+      background: var(--a);
+      border-color: var(--a);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .seat.mine-B {
+      background: var(--b);
+      border-color: var(--b);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.3);
+    }
+
+    /* Held by OTHER */
+    .seat.other-A {
+      background: repeating-linear-gradient(45deg, #dbeafe, #dbeafe 5px, #eff6ff 5px, #eff6ff 10px);
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .seat.other-B {
+      background: repeating-linear-gradient(45deg, #ede9fe, #ede9fe 5px, #f5f3ff 5px, #f5f3ff 10px);
+      border-color: #a78bfa;
+      color: #6d28d9;
+    }
+
+    /* Sold */
+    .seat.sold {
+      background: var(--sold);
+      border-color: var(--sold);
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .seat.shake {
+      animation: shake 0.32s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .screen-wrap {
+      margin: 1rem auto 0.25rem;
+      text-align: center;
+    }
+
+    .screen-bar {
+      width: 240px;
+      height: 11px;
+      margin: 0 auto 0.25rem;
+      background: linear-gradient(180deg, rgba(59,130,246,0.55) 0%, rgba(59,130,246,0.08) 100%);
+      clip-path: polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%);
+      border-top: 2px solid #3b82f6;
+    }
+
+    .screen-wrap span {
+      font-size: 0.64rem;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+
+    /* Panel Footer / Actions */
+    .person-foot {
+      padding: 0.9rem 1.15rem;
+      border-top: 1px solid var(--border);
+      background: #fafbfd;
+    }
+
+    .alert-inline {
+      font-size: 0.76rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      display: none;
+    }
+
+    .alert-inline.show { display: block; }
+    .alert-inline.ok {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      font-size: 0.84rem;
+    }
+
+    .summary-row strong { font-family: var(--mono); }
+
+    .foot-btns {
+      display: flex;
+      gap: 0.55rem;
+    }
+
+    .foot-btns .btn-confirm { flex: 1; }
+
+    /* Receipt Chips */
+    .receipt-list {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .receipt-chip {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      color: #334155;
+    }
+
+    /* Concurrency Log */
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfd;
+    }
+
+    .log-head h3 { margin: 0; font-size: 0.94rem; }
+
+    .log-body {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0.5rem 1.15rem 0.85rem;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+    }
+
+    .log-table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0.42rem 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-table td {
+      padding: 0.44rem 0.45rem;
+      border-bottom: 1px solid #f1f3f7;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tag.HELD { background: #dbeafe; color: #1d4ed8; }
+    .tag.BLOCKED { background: #fee2e2; color: #b91c1c; }
+    .tag.BOOKED { background: #dcfce7; color: #166534; }
+    .tag.EXPIRED { background: #fef3c7; color: #92400e; }
+    .tag.RELEASED { background: #f1f5f9; color: #475569; }
+
+    .mono { font-family: var(--mono); }
+
+    @media (max-width: 1020px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header & Simulation Controls -->
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Two-Person Seat Booking &amp; 3-Minute Hold Comparator <span id="backendBadge" style="display:inline-block;font-size:0.68rem;font-weight:700;padding:0.18rem 0.52rem;border-radius:999px;background:#dcfce7;color:#166534;vertical-align:middle;margin-left:6px;">Java Server</span></h1>
+        <p>Backed by thread-safe <strong>Java <code>synchronized</code></strong> locks + <strong>ScheduledExecutorService</strong> 03:00 auto-expiry &amp; real <code>409 Conflict</code> rejection.</p>
+      </div>
+
+      <div class="controls">
+        <div class="speed-group" title="Java server expiry speed">
+          <button type="button" class="speed-btn active" data-speed="1">1×</button>
+          <button type="button" class="speed-btn" data-speed="10">10×</button>
+          <button type="button" class="speed-btn" data-speed="60">60×</button>
+        </div>
+        <button type="button" id="simulateRaceBtn" class="btn btn-race">Run 2-Thread Java Race (C4)</button>
+        <button type="button" id="expireNowBtn" class="btn">Expire Holds</button>
+        <button type="button" id="resetBtn" class="btn">Reset Hall</button>
+      </div>
+    </header>
+
+    <!-- Live Counters -->
+    <div class="kpi-strip">
+      <div class="kpi k-avail"><span>Available Seats</span><strong id="kpiAvail">0</strong></div>
+      <div class="kpi k-held"><span>Held (3-Min Lock)</span><strong id="kpiHeld">0</strong></div>
+      <div class="kpi k-sold"><span>Confirmed Sold</span><strong id="kpiSold">0</strong></div>
+      <div class="kpi k-blocked"><span>Blocked Conflicts</span><strong id="kpiBlocked">0</strong></div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <span><i class="sw avail"></i> Available (Click to Hold 3:00)</span>
+      <span><i class="sw a"></i> Held by Aarav (Person A)</span>
+      <span><i class="sw b"></i> Held by Priya (Person B)</span>
+      <span><i class="sw sold"></i> Sold / Booked</span>
+    </div>
+
+    <!-- Side-by-Side Comparison Panels -->
+    <main class="compare-grid">
+      <section class="person-card person-A" id="panel-A"></section>
+      <section class="person-card person-B" id="panel-B"></section>
+    </main>
+
+    <!-- Event Comparison Log -->
+    <section class="log-card">
+      <div class="log-head">
+        <h3>Live Concurrency Timeline (How Both Bookings Interacted)</h3>
+        <button type="button" id="clearLogBtn" class="btn" style="padding:0.28rem 0.65rem;font-size:0.74rem;">Clear Log</button>
+      </div>
+      <div class="log-body">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th style="width:92px;">Time</th>
+              <th style="width:110px;">Person</th>
+              <th style="width:72px;">Seat</th>
+              <th style="width:98px;">Event</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+
+    const USERS = {
+      A: { id: 'A', name: 'Aarav', role: 'Person A • Chrome', short: 'A' },
+      B: { id: 'B', name: 'Priya', role: 'Person B • Mobile App', short: 'P' }
+    };
+
+    const TIERS = [
+      { label: 'Prime', price: 350, rows: ['A', 'B'] },
+      { label: 'Classic', price: 250, rows: ['C', 'D'] }
+    ];
+    const SEATS_PER_ROW = 8;
+
+    let holdDurationSec = 180;
+    let speed = 1;
+    let blockedConflicts = 0;
+    let seats = {};
+    let receipts = { A: [], B: [] };
+    let messages = { A: null, B: null };
+    let logs = [];
+    let busy = false;
+
+    function fmtTimer(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function applyServerState(state, shakeSeatId = null) {
+      if (!state) return;
+      holdDurationSec = state.holdDurationSec || 180;
+      speed = state.speed || 1;
+      blockedConflicts = state.blockedConflicts || 0;
+      receipts = state.receipts || { A: [], B: [] };
+      logs = state.logs || [];
+
+      const map = {};
+      for (const s of (state.seats || [])) {
+        map[s.id] = {
+          id: s.id,
+          row: s.row,
+          tier: s.tier,
+          price: s.price,
+          status: s.status,
+          owner: s.owner,
+          remaining: s.remainingSec || 0
+        };
+      }
+      seats = map;
+
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.speed, 10) === speed);
+      });
+
+      const badge = document.getElementById('backendBadge');
+      badge.textContent = 'Java Server Live';
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#166534';
+
+      renderAll(shakeSeatId);
+    }
+
+    function markOffline() {
+      const badge = document.getElementById('backendBadge');
+      badge.textContent = 'Server Offline';
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#b91c1c';
+    }
+
+    async function fetchState() {
+      if (busy) return;
+      try {
+        const res = await fetch('/api/hold/state', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const state = await res.json();
+        applyServerState(state);
+      } catch (_) {
+        markOffline();
+      }
+    }
+
+    async function postAction(endpoint, payload = {}, userId = null, shakeSeatId = null) {
+      busy = true;
+      try {
+        const res = await fetch(`/api/hold/${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const isStateOnly = !('state' in data);
+        if (isStateOnly) {
+          applyServerState(data, shakeSeatId);
+        } else {
+          if (userId) {
+            messages[userId] = { text: data.message, ok: Boolean(data.ok) };
+          } else if (endpoint === 'race') {
+            messages.A = { text: data.message, ok: true };
+            messages.B = { text: data.message, ok: false };
+          } else if (endpoint === 'expire') {
+            messages.A = { text: data.message, ok: false };
+            messages.B = { text: data.message, ok: false };
+          }
+          applyServerState(data.state, res.status === 409 ? shakeSeatId : null);
+        }
+      } catch (_) {
+        markOffline();
+      } finally {
+        busy = false;
+      }
+    }
+
+    function handleSeatClick(userId, seatId) {
+      postAction('click', { userId, seatId }, userId, seatId);
+    }
+
+    function releaseAllFor(userId) {
+      postAction('release', { userId }, userId);
+    }
+
+    function confirmFor(userId) {
+      postAction('confirm', { userId }, userId);
+    }
+
+    function expireAllHoldsNow() {
+      postAction('expire');
+    }
+
+    function simulateRace() {
+      postAction('race', { seatId: 'C4' }, null, 'C4');
+    }
+
+    function renderPerson(userId, shakeSeatId = null) {
+      const u = USERS[userId];
+      const other = userId === 'A' ? USERS.B : USERS.A;
+      const allSeats = Object.values(seats);
+      if (!allSeats.length) return;
+
+      const myHeld = allSeats.filter(s => s.status === 'HELD' && s.owner === userId);
+      const minLeft = myHeld.length ? Math.min(...myHeld.map(s => s.remaining)) : 0;
+      const pct = myHeld.length ? Math.max(0, Math.min(100, (minLeft / holdDurationSec) * 100)) : 0;
+      const urgent = myHeld.length > 0 && minLeft <= 30;
+      const subtotal = myHeld.reduce((sum, s) => sum + s.price, 0);
+
+      let statusLabel = 'Browsing';
+      let statusCls = '';
+      if (myHeld.length) {
+        statusLabel = `Holding ${myHeld.length} seat${myHeld.length > 1 ? 's' : ''}`;
+        statusCls = 'holding';
+      } else if (receipts[userId].length) {
+        statusLabel = `${receipts[userId].length} booking confirmed`;
+        statusCls = 'booked';
+      }
+
+      const hallHtml = TIERS.map(t => {
+        const rowsHtml = t.rows.map(r => {
+          let cols = '';
+          for (let n = 1; n <= SEATS_PER_ROW; n++) {
+            if (n === 5) cols += `<span class="aisle"></span>`;
+            const id = `${r}${n}`;
+            const s = seats[id];
+            if (!s) continue;
+            let cls = 'seat';
+            let sub = `₹${s.price}`;
+            if (s.status === 'HELD' && s.owner === userId) {
+              cls += ` mine-${userId}`;
+              sub = fmtTimer(s.remaining);
+            } else if (s.status === 'HELD') {
+              cls += ` other-${s.owner}`;
+              sub = `🔒${fmtTimer(s.remaining)}`;
+            } else if (s.status === 'SOLD') {
+              cls += ' sold';
+              sub = s.owner === 'X' ? 'SOLD' : `SOLD·${USERS[s.owner].short}`;
+            }
+            if (shakeSeatId === id && s.owner !== userId) cls += ' shake';
+            cols += `<button type="button" class="${cls}" data-user="${userId}" data-seat="${id}" title="${id} • ${s.tier} • ${s.status}">
+              <span class="s-id">${id}</span>
+              <span class="s-sub">${sub}</span>
+            </button>`;
+          }
+          return `<div class="seat-row"><span class="row-lbl">${r}</span>${cols}<span class="row-lbl">${r}</span></div>`;
+        }).join('');
+        return `<div class="tier-label">${t.label} &mdash; ₹${t.price}</div>${rowsHtml}`;
+      }).join('');
+
+      const msg = messages[userId];
+      const panel = document.getElementById(`panel-${userId}`);
+      panel.innerHTML = `
+        <div class="person-head">
+          <div class="person-id">
+            <span class="avatar">${u.short}</span>
+            <div>
+              <h2>${u.name}</h2>
+              <span>${u.role}</span>
+            </div>
+          </div>
+          <span class="status-pill ${statusCls}">${statusLabel}</span>
+        </div>
+
+        <div class="hold-banner">
+          <div class="hold-banner-row">
+            <span>${myHeld.length ? `Server hold expires in:` : `Click any green seat to hold for 03:00 (blocks ${other.name})`}</span>
+            <span class="hold-timer ${urgent ? 'urgent' : ''}">${myHeld.length ? fmtTimer(minLeft) : '03:00'}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${urgent ? 'urgent' : ''}" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="hall">
+          ${hallHtml}
+          <div class="screen-wrap">
+            <div class="screen-bar"></div>
+            <span>SCREEN THIS WAY</span>
+          </div>
+        </div>
+
+        <div class="person-foot">
+          <div class="alert-inline ${msg ? 'show' : ''} ${msg?.ok ? 'ok' : ''}">${msg ? msg.text : ''}</div>
+          <div class="summary-row">
+            <span>Held: <strong>${myHeld.length ? myHeld.map(s => s.id).sort().join(', ') : 'None'}</strong></span>
+            <span>Total: <strong>₹${subtotal}</strong></span>
+          </div>
+          <div class="foot-btns">
+            <button type="button" class="btn" data-release="${userId}" ${myHeld.length ? '' : 'disabled'}>Release</button>
+            <button type="button" class="btn btn-confirm" data-confirm="${userId}" ${myHeld.length ? '' : 'disabled'}>Confirm Booking</button>
+          </div>
+          ${receipts[userId].length ? `<div class="receipt-list">${receipts[userId].map(r => `<span class="receipt-chip">&#10003; ${r.bookingId}: ${r.seats.join(',')} (₹${r.total})</span>`).join('')}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderAll(shakeSeatId = null) {
+      const vals = Object.values(seats);
+      document.getElementById('kpiAvail').textContent = vals.filter(s => s.status === 'AVAILABLE').length;
+      document.getElementById('kpiHeld').textContent = vals.filter(s => s.status === 'HELD').length;
+      document.getElementById('kpiSold').textContent = vals.filter(s => s.status === 'SOLD').length;
+      document.getElementById('kpiBlocked').textContent = blockedConflicts;
+
+      renderPerson('A', shakeSeatId);
+      renderPerson('B', shakeSeatId);
+
+      document.getElementById('logBody').innerHTML = logs.map(l => `
+        <tr>
+          <td class="mono">${l.time}</td>
+          <td><strong>${l.actor}</strong></td>
+          <td class="mono">${l.seatId}</td>
+          <td><span class="tag ${l.type}">${l.type}</span></td>
+          <td>${l.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.body.addEventListener('click', e => {
+      const seatBtn = e.target.closest('.seat[data-seat]');
+      if (seatBtn) { handleSeatClick(seatBtn.dataset.user, seatBtn.dataset.seat); return; }
+
+      const relBtn = e.target.closest('[data-release]');
+      if (relBtn) { releaseAllFor(relBtn.dataset.release); return; }
+
+      const confBtn = e.target.closest('[data-confirm]');
+      if (confBtn) { confirmFor(confBtn.dataset.confirm); return; }
+
+      const spBtn = e.target.closest('[data-speed]');
+      if (spBtn) {
+        postAction('speed', { speed: parseInt(spBtn.dataset.speed, 10) });
+      }
+    });
+
+    document.getElementById('simulateRaceBtn').addEventListener('click', simulateRace);
+    document.getElementById('expireNowBtn').addEventListener('click', expireAllHoldsNow);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      messages = { A: null, B: null };
+      postAction('reset');
+    });
+    document.getElementById('clearLogBtn').addEventListener('click', () => postAction('clear-log'));
+
+    fetchState();
+    setInterval(fetchState, 500);
+  </script>
+</body>
+</html>

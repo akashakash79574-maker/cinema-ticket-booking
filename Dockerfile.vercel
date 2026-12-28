@@ -1,0 +1,16 @@
+# Build stage: compile pure zero-dependency Java sources
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /app
+COPY src ./src
+RUN mkdir -p out && javac -d out src/*.java
+
+# Runtime stage: slim JRE serving both static pages and Java APIs
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/out ./out
+COPY public ./public
+
+ENV PORT=80
+EXPOSE 80
+
+CMD ["java", "-cp", "out", "Main"]

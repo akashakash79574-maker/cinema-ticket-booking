@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookMySeat — Movie Tickets, Plays, Sports &amp; Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Signature Two-Tier Header -->
+  <header id="siteHeader" class="site-header">
+    <div class="header-main">
+      <div class="container header-main-inner">
+        <button id="brandHomeBtn" class="bms-logo" type="button" aria-label="BookMySeat Home">
+          <span class="logo-text">book</span><span class="logo-badge">my</span><span class="logo-text">seat</span>
+        </button>
+
+        <div class="header-search-wrap">
+          <svg class="search-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20L16.5 16.5" stroke-linecap="round" />
+          </svg>
+          <input id="globalSearch" type="search" placeholder="Search for Movies, Events, Plays, Sports..." autocomplete="off" />
+          <div id="searchDropdown" class="search-dropdown hidden"></div>
+        </div>
+
+        <div class="header-right">
+          <button id="cityBtn" class="city-btn" type="button">
+            <span id="currentCityLabel">Bengaluru</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+
+          <button id="myBookingsBtn" class="header-ticket-btn" type="button" title="My Bookings">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"/>
+            </svg>
+            <span class="hide-sm">Bookings</span>
+            <span id="bookingBadge" class="bms-badge hidden">0</span>
+          </button>
+
+          <button id="signInBtn" class="btn-signin" type="button">Sign in</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="header-sub" aria-label="Primary Categories">
+      <div class="container header-sub-inner">
+        <div class="sub-links-left" id="categoryTabs">
+          <button type="button" class="sub-link active" data-tab="Movies">Movies</button>
+          <button type="button" class="sub-link" data-tab="Stream">Stream</button>
+          <button type="button" class="sub-link" data-tab="Events">Events</button>
+          <button type="button" class="sub-link" data-tab="Plays">Plays</button>
+          <button type="button" class="sub-link" data-tab="Sports">Sports</button>
+          <button type="button" class="sub-link" data-tab="Activities">Activities</button>
+        </div>
+        <div class="sub-links-right hide-md">
+          <button type="button" class="sub-link-sm" id="offersNavBtn">Offers</button>
+          <button type="button" class="sub-link-sm" id="giftCardsNavBtn">Gift Cards</button>
+          <button type="button" class="sub-link-sm" id="corporatesNavBtn">Corporates</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- View 1: Home / Catalog -->
+  <main id="viewHome" class="view">
+    <section class="carousel-wrap" aria-label="Promotions">
+      <div class="container-wide">
+        <div class="carousel-viewport">
+          <div id="carouselTrack" class="carousel-track"></div>
+          <button id="carouselPrev" class="carousel-arrow left" type="button" aria-label="Previous slide">&#10094;</button>
+          <button id="carouselNext" class="carousel-arrow right" type="button" aria-label="Next slide">&#10095;</button>
+          <div id="carouselDots" class="carousel-dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="homeMoviesView">
+      <!-- Recommended Movies -->
+      <section class="container section-block">
+        <div class="section-head">
+          <h2 class="section-heading">Recommended Movies</h2>
+          <div class="inline-filters">
+            <select id="langFilter" class="bms-select" aria-label="Filter by language">
+              <option value="All">All Languages</option>
+            </select>
+            <select id="formatFilter" class="bms-select" aria-label="Filter by format">
+              <option value="All">All Formats</option>
+            </select>
+            <select id="genreFilter" class="bms-select" aria-label="Filter by genre">
+              <option value="All">All Genres</option>
+            </select>
+          </div>
+        </div>
+        <div id="recommendedGrid" class="movie-poster-grid"></div>
+      </section>
+
+      <!-- Mid-page Stream / Bank Offer Strip -->
+      <section class="container section-block compact">
+        <div class="promo-strip" id="midPromoStrip">
+          <div class="promo-strip-left">
+            <span class="strip-badge">BOOKMYSEAT STREAM</span>
+            <h3>Endless Entertainment Anytime. Anywhere!</h3>
+            <p>Use code <strong>BMS150</strong> for Flat ₹150 OFF on movie bookings above ₹500.</p>
+          </div>
+          <button type="button" class="btn-bms-white" id="stripOffersBtn">View Offers</button>
+        </div>
+      </section>
+
+      <!-- Signature Dark Premiere Band -->
+      <section class="premiere-band">
+        <div class="container">
+          <div class="premiere-header">
+            <span class="premiere-play">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+            <div>
+              <h2>PREMIERE</h2>
+              <p>Brand new releases every Friday</p>
+            </div>
+          </div>
+          <div id="premiereGrid" class="movie-poster-grid cols-4"></div>
+        </div>
+      </section>
+
+      <!-- Live Events Preview -->
+      <section class="container section-block">
+        <div class="section-head">
+          <h2 class="section-heading">The Best Of Live Events</h2>
+          <button type="button" class="see-all-link" id="seeAllEventsBtn">See All &rsaquo;</button>
+        </div>
+        <div id="eventsPreviewGrid" class="event-grid"></div>
+      </section>
+    </div>
+
+    <!-- Dedicated Category View (Stream / Events / Plays / Sports / Activities) -->
+    <section id="categoryCatalogView" class="container section-block hidden">
+      <div class="section-head">
+        <div>
+          <h2 id="categoryHeading" class="section-heading">Events</h2>
+          <p id="categorySub" class="section-sub"></p>
+        </div>
+        <button type="button" class="see-all-link" id="backToMoviesBtn">&larr; Back to Movies</button>
+      </div>
+      <div id="categoryGrid" class="event-grid"></div>
+    </section>
+  </main>
+
+  <!-- View 2: Movie Details Page -->
+  <section id="viewMovieDetail" class="view hidden"></section>
+
+  <!-- View 3: Theatre & Showtimes Matrix -->
+  <section id="viewShowtimes" class="view hidden"></section>
+
+  <!-- View 4: Seat Selection Screen -->
+  <section id="viewSeats" class="view hidden"></section>
+
+  <!-- View 5: Order Summary & F&B Checkout -->
+  <section id="viewCheckout" class="view hidden"></section>
+
+  <!-- View 6: M-Ticket Confirmation -->
+  <section id="viewTicket" class="view hidden"></section>
+
+  <!-- Footer -->
+  <footer id="siteFooter" class="bms-footer">
+    <div class="container footer-cta">
+      <p><strong>List your Show</strong> &bull; Got a show, event, activity or a great experience? Partner with us &amp; get listed on BookMySeat.</p>
+      <button type="button" class="btn-bms" id="footerOffersBtn">View Active Offers</button>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div class="footer-brand">
+          <span class="logo-text">book</span><span class="logo-badge">my</span><span class="logo-text">seat</span>
+        </div>
+        <p>Java <code>HttpServer</code> Full-Stack Demo &bull; Zero External Dependencies &bull; In-Memory Seat Booking Store</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- City Selector Modal -->
+  <div id="cityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select City">
+    <div class="modal-card modal-city">
+      <div class="modal-head">
+        <h3>Select Your City</h3>
+        <button type="button" class="modal-close" data-close="cityModal">&times;</button>
+      </div>
+      <p class="modal-sub">Choose your city to see live cinemas and showtimes near you.</p>
+      <div id="cityGrid" class="city-grid"></div>
+    </div>
+  </div>
+
+  <!-- Format & Language Selector Modal -->
+  <div id="formatModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select language and format">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <div>
+          <p id="formatModalMovie" class="modal-kicker"></p>
+          <h3>Select language and format</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="formatModal">&times;</button>
+      </div>
+      <div id="formatModalBody" class="format-body"></div>
+    </div>
+  </div>
+
+  <!-- How Many Seats? Modal (Signature BookMyShow Popup) -->
+  <div id="seatCountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="How Many Seats">
+    <div class="modal-card modal-seat-count">
+      <div class="modal-head center">
+        <h3>How Many Seats?</h3>
+      </div>
+      <div id="vehicleArt" class="vehicle-art"></div>
+      <div id="seatCountPills" class="count-pills"></div>
+      <div class="tier-price-strip">
+        <div><span>RECLINER</span><strong>₹490</strong><em class="avail-lbl">Available</em></div>
+        <div><span>PRIME</span><strong>₹280</strong><em class="avail-lbl">Available</em></div>
+        <div><span>CLASSIC</span><strong>₹180</strong><em class="avail-lbl">Available</em></div>
+      </div>
+      <button id="selectSeatsConfirmBtn" type="button" class="btn-bms btn-full">Select Seats</button>
+    </div>
+  </div>
+
+  <!-- Event Booking Modal -->
+  <div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Book Event">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <div>
+          <p id="eventModalCategory" class="modal-kicker"></p>
+          <h3 id="eventModalTitle"></h3>
+        </div>
+        <button type="button" class="modal-close" data-close="eventModal">&times;</button>
+      </div>
+      <div id="eventModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Payment Simulation Modal -->
+  <div id="paymentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Payment Options">
+    <div class="modal-card modal-payment">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">Secure Checkout (Demo)</p>
+          <h3>Choose Payment Method</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="paymentModal">&times;</button>
+      </div>
+      <div class="pay-amount-bar">
+        <span>Amount Payable</span>
+        <strong id="paymentModalAmount">₹0</strong>
+      </div>
+      <div class="pay-methods" id="payMethods">
+        <label class="pay-option active">
+          <input type="radio" name="payMethod" value="UPI (GPay / PhonePe)" checked />
+          <div><strong>UPI / QR</strong><span>Google Pay, PhonePe, Paytm, BHIM</span></div>
+        </label>
+        <label class="pay-option">
+          <input type="radio" name="payMethod" value="Credit / Debit Card" />
+          <div><strong>Credit / Debit Card</strong><span>Visa, Mastercard, RuPay</span></div>
+        </label>
+        <label class="pay-option">
+          <input type="radio" name="payMethod" value="Net Banking" />
+          <div><strong>Net Banking</strong><span>HDFC, ICICI, SBI, Axis &amp; more</span></div>
+        </label>
+        <label class="pay-option">
+          <input type="radio" name="payMethod" value="BookMySeat Wallet" />
+          <div><strong>Mobile Wallet</strong><span>Amazon Pay, PayZapp, Freecharge</span></div>
+        </label>
+      </div>
+      <button id="payNowBtn" type="button" class="btn-bms btn-full">Pay Now</button>
+    </div>
+  </div>
+
+  <!-- Offers Modal -->
+  <div id="offersModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Promo Offers">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Offers &amp; Promo Codes</h3>
+        <button type="button" class="modal-close" data-close="offersModal">&times;</button>
+      </div>
+      <div id="offersModalList" class="offers-list"></div>
+    </div>
+  </div>
+
+  <!-- Sign In Modal -->
+  <div id="signInModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sign In">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Get Started</h3>
+        <button type="button" class="modal-close" data-close="signInModal">&times;</button>
+      </div>
+      <form id="signInForm" class="stack-form">
+        <label class="bms-field">
+          <span>Your Name</span>
+          <input id="profileName" type="text" placeholder="e.g. Aarav Sharma" required />
+        </label>
+        <label class="bms-field">
+          <span>Email Address</span>
+          <input id="profileEmail" type="email" placeholder="e.g. aarav@example.com" required />
+        </label>
+        <label class="bms-field">
+          <span>Mobile Number</span>
+          <input id="profilePhone" type="tel" placeholder="e.g. 9876543210" />
+        </label>
+        <button type="submit" class="btn-bms btn-full">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Bookings Drawer -->
+  <div id="bookingsDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="My Bookings">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">Your Orders</p>
+          <h3>My Bookings</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="bookingsDrawer">&times;</button>
+      </div>
+      <div id="bookingsDrawerList" class="drawer-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

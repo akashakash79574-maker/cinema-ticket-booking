@@ -1,0 +1,6 @@
+out/
+.vercel/
+*.class
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+out/
+.vercel/
+*.bat
+*.ps1
+README.md
