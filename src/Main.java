@@ -415,6 +415,8 @@ public class Main {
 
         String rawPath = exchange.getRequestURI().getPath();
         if (rawPath == null || rawPath.isEmpty() || "/".equals(rawPath)) {
+            rawPath = "/seat-hold-demo.html";
+        } else if ("/bookmyseat".equals(rawPath)) {
             rawPath = "/index.html";
         }
         rawPath = URLDecoder.decode(rawPath, StandardCharsets.UTF_8);
