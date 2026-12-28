@@ -52,7 +52,7 @@ Then open **http://localhost:8080**.
 
 ## Live Demo & Concurrency Comparator
 
-- **BookMySeat App (Vercel)**: https://cinema-ticket-booking-self.vercel.app
+- **BookMySeat App (Vercel)**: https://cinema-ticket-booking-self.vercel.app/
 - **Two-Person 3-Minute Seat Hold Comparator**: https://cinema-ticket-booking-self.vercel.app/seat-hold-demo.html *(local: `http://localhost:8080/seat-hold-demo.html`)*
   - Powered by `src/SeatHoldStore.java` using Java `synchronized` locking, a `ScheduledExecutorService` 3-minute auto-expiry timer, real HTTP `409 Conflict` rejections, and a 2-thread `CountDownLatch` race simulation.
 
